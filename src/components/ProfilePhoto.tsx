@@ -1,20 +1,45 @@
 import Image from "next/image";
-import profile from "../../public/profile.png";
 
 const ProfilePhoto = () => {
   return (
-    <div className="w-full h-auto md:w-[300px] md:h-[300px] lg:w-[400px] lg:h-[400px]">
+    <div className="relative w-full h-auto md:w-[300px] md:h-[300px] lg:w-[400px] lg:h-[400px]">
+      {/* Background pulse glow */}
+      <div className="absolute inset-0 rounded-full bg-accent/5 blur-3xl animate-[pulseGlow_4s_ease-in-out_infinite]" />
+
       <svg
         viewBox="0 0 200 200"
         preserveAspectRatio="xMidYMid meet"
         xmlns="http://www.w3.org/2000/svg"
-        className="w-full h-full stroke-accent"
+        className="relative w-full h-full stroke-accent"
       >
         <defs>
           <clipPath id="circleClip">
             <circle cx="100" cy="100" r="90" />
           </clipPath>
         </defs>
+
+        {/* Outer orbit ring 3 (new — wide dashes, slow reverse) */}
+        <circle
+          cx="100"
+          cy="100"
+          r="97"
+          strokeWidth="0.6"
+          fill="none"
+          strokeDasharray="8,30"
+          strokeLinecap="round"
+          opacity="0.25"
+        >
+          <animateTransform
+            attributeName="transform"
+            type="rotate"
+            from="360 100 100"
+            to="0 100 100"
+            dur="35s"
+            repeatCount="indefinite"
+          />
+        </circle>
+
+        {/* Orbit ring 1 */}
         <circle
           cx="100"
           cy="100"
@@ -33,6 +58,8 @@ const ProfilePhoto = () => {
             repeatCount="indefinite"
           />
         </circle>
+
+        {/* Orbit ring 2 */}
         <circle
           cx="100"
           cy="100"
@@ -51,6 +78,8 @@ const ProfilePhoto = () => {
             repeatCount="indefinite"
           />
         </circle>
+
+        {/* Profile image */}
         <foreignObject
           x="10"
           y="10"

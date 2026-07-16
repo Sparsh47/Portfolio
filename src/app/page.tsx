@@ -16,7 +16,7 @@ export default function Page() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const timer = setTimeout(() => setLoading(false), 4000);
+        const timer = setTimeout(() => setLoading(false), 2500);
         return () => clearTimeout(timer);
     }, []);
 
@@ -24,7 +24,7 @@ export default function Page() {
         <>
             {loading && <Loader onComplete={() => setLoading(false)} />}
             {!loading && (
-                <div className="min-h-screen bg-gray-100">
+                <div className="min-h-screen bg-background">
                     <div id="home">
                         <Home />
                     </div>

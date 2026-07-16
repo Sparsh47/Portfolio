@@ -1,29 +1,33 @@
 import { NextRequest, NextResponse } from "next/server";
-import nodemailer from "nodemailer";
+import { Resend } from "resend";
 
 export async function POST(req: NextRequest) {
     try {
-        const { fName, lName, email, phone, service, desc } = await req.json();
+        const { fName, lName, email, phone, budget, timeline, desc } = await req.json();
 
-        const transporter = nodemailer.createTransport({
-            service: "gmail",
-            auth: {
-                user: "sparshshandilya123@gmail.com",
-                pass: "ytdljecvxvnvpunv",
-            },
+        if (!process.env.RESEND_API_KEY) {
+            return NextResponse.json(
+                { message: "Server configuration error: RESEND_API_KEY missing in environment variables", success: false }, 
+                { status: 500 }
+            );
+        }
+
+        const resend = new Resend(process.env.RESEND_API_KEY);
+
+        const { data, error } = await resend.emails.send({
+            from: "Contact Form <onboarding@resend.dev>", // Resend's free tier allows sending from this domain to your verified email
+            to: "sparshshandilya123@gmail.com",
+            replyTo: email,
+            subject: `New Inquiry from ${fName} ${lName}`,
+            text: `Name: ${fName} ${lName}\nEmail: ${email}\nPhone: ${phone}\nBudget: ${budget}\nTimeline: ${timeline}\n\nMessage:\n${desc}`,
         });
 
-        const mailOptions = {
-            from: "sparshshandilya123@@gmail.com",
-            to: "sparshshandilya123@gmail.com",
-            subject: service,
-            text: `Hi I am ${fName} ${lName}. My email is ${email} and my phone number is ${phone}. I am interested in ${service}. My message is: ${desc}`,
-        };
+        if (error) {
+            return NextResponse.json({ message: error.message, success: false }, { status: 400 });
+        }
 
-        await transporter.sendMail(mailOptions);
-
-        return NextResponse.json({ message: "Email sent and data stored successfully", success: true }, { status: 200 });
+        return NextResponse.json({ message: "Email sent successfully", success: true }, { status: 200 });
     } catch (err) {
-        return NextResponse.json({ message: `Error: ${err}`, success: false }, { status: 500 });
+        return NextResponse.json({ message: `Server Error: ${err}`, success: false }, { status: 500 });
     }
 }
