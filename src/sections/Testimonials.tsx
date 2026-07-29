@@ -4,12 +4,12 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { testimonials as fallbackTestimonials } from "@/constants/constants";
-import TestimonialCard from "@/components/TestimonialCard";
 import { fetchTestimonials } from "@/lib/utils";
 import { TestimonialItem } from "@/types/firebaseTypes";
-import TestimonialFlex from "./Testimonials/TestimonialFlex";
-import TestimonialSlider from "./Testimonials/TestimonialSlider";
 import TestimonialBento from "./Testimonials/TestimonialBento";
+import Link from "next/link";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const Testimonials = () => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -20,7 +20,6 @@ const Testimonials = () => {
     const loadData = async () => {
       try {
         const testimonialsData = await fetchTestimonials();
-
         if (testimonialsData.length > 0) {
           setData(testimonialsData);
         } else {
@@ -33,7 +32,6 @@ const Testimonials = () => {
         setLoading(false);
       }
     };
-
     loadData();
   }, []);
 
@@ -57,18 +55,22 @@ const Testimonials = () => {
       }).from(
         ".testimonial-item",
         {
-          y: 40,
+          y: 30,
           opacity: 0,
           duration: 0.6,
           ease: "power2.out",
-          stagger: 0.2,
+          stagger: 0.12,
         },
-        "-=0.4"
+        "-=0.5"
       );
     }, containerRef);
 
     return () => ctx.revert();
   }, [loading]);
+
+  // Only show up to 6 on the homepage
+  const previewData = data.slice(0, 6);
+  const hasMore = data.length > 6;
 
   return (
     <div
@@ -86,7 +88,11 @@ const Testimonials = () => {
         <path d="M20 60c0-15 10-30 25-35l3 7c-10 4-14 12-14 18h12v25H20V60zm35 0c0-15 10-30 25-35l3 7c-10 4-14 12-14 18h12v25H55V60z" />
       </svg>
 
-      <div className="testimonials-heading w-full flex-col justify-center items-center text-center pb-16">
+      {/* Glow blob */}
+      <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[600px] h-[400px] bg-accent/[0.03] rounded-full blur-3xl pointer-events-none" />
+
+      {/* Section heading */}
+      <div className="testimonials-heading w-full flex flex-col justify-center items-center text-center pb-16">
         <p className="text-accent text-xs md:text-sm uppercase tracking-[0.25em] font-semibold mb-3">
           Testimonials
         </p>
@@ -99,11 +105,47 @@ const Testimonials = () => {
         </p>
       </div>
 
-      <div className="relative z-[1] w-full flex justify-center">
-        {data.length > 0 && data.length <= 3 && <TestimonialFlex data={data} />}
-        {data.length === 4 && <TestimonialSlider data={data} />}
-        {data.length >= 5 && <TestimonialBento data={data} />}
+      {/* Bento grid */}
+      <div className="relative z-[1] w-full">
+        {!loading && previewData.length > 0 && (
+          <TestimonialBento data={previewData} />
+        )}
+        {loading && (
+          <div className="flex justify-center items-center h-48">
+            <div className="w-8 h-8 rounded-full border-2 border-accent/30 border-t-accent animate-spin" />
+          </div>
+        )}
       </div>
+
+      {/* CTA — always show the link to full page */}
+      {!loading && (
+        <div className="mt-14 flex flex-col items-center gap-3">
+          <Link
+            href="/testimonials"
+            className="group inline-flex items-center gap-2 px-7 py-3 rounded-full border border-accent/30 text-accent text-sm font-semibold tracking-wide transition-all duration-300 hover:bg-accent hover:text-black hover:border-accent hover:shadow-[0_0_24px_rgba(0,255,153,0.3)]"
+          >
+            {hasMore ? "View All Testimonials" : "See Full Testimonials Page"}
+            <svg
+              className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M17 8l4 4m0 0l-4 4m4-4H3"
+              />
+            </svg>
+          </Link>
+          {hasMore && (
+            <p className="text-white/30 text-xs">
+              +{data.length - 6} more testimonials
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 };

@@ -3,56 +3,66 @@ import { TestimonialItem } from "@/types/firebaseTypes";
 
 interface TestimonialCardProps {
   testimonial: TestimonialItem;
+  /** size is kept for the /testimonials full page; bento always uses default */
+  size?: "default" | "large" | "hero";
 }
 
-const TestimonialCard = ({ testimonial }: TestimonialCardProps) => {
+const TestimonialCard = ({
+  testimonial,
+  size = "default",
+}: TestimonialCardProps) => {
   const isFeatured = testimonial.featured || false;
+  const isLarger = size === "large" || size === "hero";
+
   return (
     <div
-      className={`relative p-6 md:p-8 rounded-3xl flex flex-col gap-4 transition-all duration-300
-      backdrop-blur-md border
-      ${
-        isFeatured
-          ? "bg-secondary/80 border-accent/20 shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:-translate-y-1 lg:-mx-4 lg:p-10 z-10 hover:shadow-[0_0_30px_rgba(0,255,153,0.08)]"
-          : "bg-white/[0.03] border-white/[0.06] hover:bg-white/[0.06] hover:border-accent/15 hover:shadow-[0_0_20px_rgba(0,255,153,0.05)]"
-      }`}
+      className={`relative rounded-2xl flex flex-col gap-3 transition-all duration-300
+        backdrop-blur-md border
+        ${isLarger ? "p-5 md:p-7" : "p-4 md:p-5"}
+        ${
+          isFeatured
+            ? "bg-[#232229]/90 border-accent/25 shadow-[0_4px_24px_rgba(0,0,0,0.18)] hover:shadow-[0_0_32px_rgba(0,255,153,0.09)] hover:-translate-y-0.5"
+            : "bg-white/[0.03] border-white/[0.07] hover:bg-white/[0.055] hover:border-accent/15 hover:shadow-[0_0_20px_rgba(0,255,153,0.05)]"
+        }`}
     >
       {/* Decorative quote mark */}
       <svg
-        className="absolute top-4 right-5 w-8 h-8 text-accent/[0.08]"
+        className="absolute top-3 right-4 w-7 h-7 text-accent/[0.09]"
         viewBox="0 0 100 100"
         fill="currentColor"
       >
         <path d="M20 60c0-15 10-30 25-35l3 7c-10 4-14 12-14 18h12v25H20V60zm35 0c0-15 10-30 25-35l3 7c-10 4-14 12-14 18h12v25H55V60z" />
       </svg>
 
-      {/* Featured Badge */}
-      {isFeatured && (
-        <span className="absolute -top-3 left-8 bg-accent text-black text-[10px] uppercase tracking-wider font-bold px-3 py-1 rounded-full shadow-sm">
-          {testimonial.badge || "Featured"}
+      {/* Featured badge */}
+      {isFeatured && testimonial.badge && (
+        <span className="absolute -top-3 left-6 bg-accent text-black text-[9px] uppercase tracking-wider font-bold px-2.5 py-0.5 rounded-full shadow-sm">
+          {testimonial.badge}
         </span>
       )}
 
       {/* Header */}
-      <div className="flex gap-4 relative">
-        <div className="flex-shrink-0 w-12 h-12 bg-accent/10 rounded-full flex items-center justify-center overflow-hidden border border-accent/10">
-          <span className="text-accent font-medium text-lg">
+      <div className="flex items-center gap-3">
+        <div className="flex-shrink-0 w-10 h-10 bg-accent/10 rounded-full flex items-center justify-center border border-accent/15">
+          <span className="text-accent font-semibold text-sm">
             {testimonial.avatarText || testimonial.name.charAt(0)}
           </span>
         </div>
-
-        <div className="flex flex-col justify-center w-full relative pb-4">
-          <h4 className="text-[17px] font-bold text-white leading-tight">
+        <div>
+          <h4 className="text-[15px] font-bold text-white leading-tight">
             {testimonial.name}
           </h4>
-          <p className="text-white/50 text-sm mt-0.5">{testimonial.position}</p>
-
-          <div className="absolute bottom-0 left-0 w-full border-t border-dashed border-white/10" />
+          <p className="text-white/45 text-xs mt-0.5 leading-snug">
+            {testimonial.position}
+          </p>
         </div>
       </div>
 
+      {/* Divider */}
+      <div className="border-t border-dashed border-white/[0.08]" />
+
       {/* Content */}
-      <p className="text-white/70 text-[15px] leading-relaxed pt-1">
+      <p className="text-white/65 text-[13.5px] leading-relaxed">
         {testimonial.content}
       </p>
     </div>
