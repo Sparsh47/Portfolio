@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint src --ext .js,.ts,.tsx"
+    "lint": "eslint src --ext .js,.ts,.tsx",
+    "test": "node --experimental-strip-types --test tests/portfolio-data.test.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.416.0",

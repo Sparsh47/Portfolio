@@ -69,13 +69,16 @@ button:enabled { cursor: pointer; }
 .atlas-stack ul { flex: 1; list-style: none; margin: 0; padding: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .atlas-stack li { display: flex; align-items: center; gap: 9px; font: 500 clamp(13px,1.1vw,17px)/1.4 var(--font-sans), sans-serif; color: #b0b1aa; letter-spacing: -.025em; white-space: nowrap; }
 .atlas-stack li svg { width: 19px; height: 19px; color: #bdbdb6; }
-@keyframes atlas-rise { from { opacity: .12; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes atlas-rise { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
 @media (prefers-reduced-motion: no-preference) {
-  .hero-copy > * { animation: atlas-rise .6s both cubic-bezier(.2,.75,.25,1); }
-  .hero-copy h1 { animation-delay: .055s; }
-  .hero-intro { animation-delay: .11s; }
-  .hero-actions { animation-delay: .17s; }
-  .atlas-entered { animation: atlas-rise .55s cubic-bezier(.2,.75,.25,1); }
+  .hero-copy > * { animation: atlas-rise 1.15s both cubic-bezier(.22,.68,.22,1); }
+  .hero-copy h1 { animation-delay: 90ms; }
+  .hero-intro { animation-delay: 160ms; }
+  .hero-actions { animation-delay: 220ms; }
+  .hero-copy > :focus-within { animation: none; }
+  .atlas-reveal { transition: opacity 1s cubic-bezier(.2,.62,.26,1), translate 1.15s cubic-bezier(.2,.62,.26,1); }
+  .atlas-reveal-pending { opacity: 0; translate: 0 22px; transition: none; }
+  .atlas-reveal:focus-within { opacity: 1; translate: none; transition: none; }
 }
 @media (min-width: 1700px) { .hero-inner { padding-block: 86px 54px; } }
 @media (max-width: 1000px) {

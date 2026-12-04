@@ -1,17 +1,10 @@
 import { ArrowDown, ArrowDownRight, ArrowUpRight, MapPin } from "lucide-react";
-import { FaAws } from "react-icons/fa6";
-import { SiDocker, SiNextdotjs, SiNodedotjs, SiPostgresql, SiReact, SiTypescript } from "react-icons/si";
 import AtlasNavigation from "@/components/atlas/AtlasNavigation";
 import Profile from "@/components/atlas/Profile";
 import Terrain from "@/components/atlas/Terrain";
+import { GuideEncounter } from "@/components/atlas/FieldGuide";
+import StackStrip from "@/components/atlas/StackStrip";
 import Work from "@/components/atlas/Work";
-
-const tools = [
-  { name: "React", icon: SiReact }, { name: "Next.js", icon: SiNextdotjs },
-  { name: "TypeScript", icon: SiTypescript }, { name: "Node.js", icon: SiNodedotjs },
-  { name: "PostgreSQL", icon: SiPostgresql }, { name: "Docker", icon: SiDocker },
-  { name: "AWS", icon: FaAws },
-];
 
 export default function Portfolio() {
   return (
@@ -30,19 +23,14 @@ export default function Portfolio() {
                 <a href="#contact" className="action action-secondary">Get in touch <ArrowUpRight size={16} /></a>
               </div>
             </div>
-            <div className="hero-terrain"><Terrain /></div>
+            <div className="hero-terrain" style={{ position: "relative" }}><Terrain /><GuideEncounter /></div>
           </div>
           <div className="atlas-shell hero-base">
             <a href="#work"><ArrowDown size={13} /> Scroll to explore</a>
             <span><MapPin size={13} /> Delhi, India</span>
           </div>
         </section>
-        <div className="atlas-stack" aria-label="Technology stack">
-          <div className="atlas-shell atlas-stack-inner">
-            <span className="stack-label">Core stack</span>
-            <ul>{tools.map(({ name, icon: Icon }) => <li key={name}><Icon aria-hidden="true" /><span>{name}</span></li>)}</ul>
-          </div>
-        </div>
+        <StackStrip />
         <Work />
         <Profile />
       </main>

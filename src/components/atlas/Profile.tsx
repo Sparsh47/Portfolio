@@ -1,73 +1,76 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState, type KeyboardEvent } from "react";
-import { ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, Check, Copy, FileText, MapPin, Minus, Plus } from "lucide-react";
-import { testimonials } from "./ProfileNotes";
+import { useState } from "react";
+import { ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, Check, ChevronDown, Copy, FileText, MapPin, Minus, Plus } from "lucide-react";
+import { useAtlasData } from "./AtlasDataProvider";
+import type { PortfolioData } from "@/lib/portfolio-data";
 import styles from "./Profile.module.css";
 
 const email = "sparshshandilya123@gmail.com";
 const resume = "https://drive.google.com/file/d/1KJhqJtLeJv39wbtjfM3T4iyJ2HD4ZCpR/view?usp=sharing";
-
-const disciplines = [
-  { name: "Frontend", skills: ["React", "Next.js", "TypeScript", "Tailwind CSS", "React Native"] },
-  { name: "Backend", skills: ["Node.js", "Express", "PostgreSQL", "MongoDB", "GraphQL", "Redis"] },
-  { name: "Infrastructure", skills: ["Docker", "AWS", "GCP", "CI/CD", "Turborepo"] },
-];
-
-const roles = [
-  { company: "Eazytaxes", role: "Full-stack Developer", date: "Feb 2025", from: true },
-  { company: "Destino Solutions", role: "Software Developer Intern", date: "Oct 2024 – Feb 2025" },
-  { company: "Curious Bunny Studios", role: "Full-stack Developer Intern", date: "Jul – Dec 2024" },
-  { company: "Coding Ninjas", role: "MERN Stack Teaching Assistant", date: "Apr – Jun 2024" },
-  { company: "Web3ProjectLinks", role: "Next.js Developer Intern", date: "Feb – Mar 2024" },
-  { company: "CODSOFT", role: "Web Developer Intern", date: "Aug – Sep 2023" },
-];
-
 const profiles = [
   { title: "GitHub", url: "https://github.com/Sparsh47" },
   { title: "LinkedIn", url: "https://www.linkedin.com/in/sparsh47/" },
   { title: "Writing", url: "https://sparsh-shandilya.hashnode.dev/" },
 ];
 
-function Toolkit() {
-  const [active, setActive] = useState(0);
-  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+function Toolkit({ projects }: Pick<PortfolioData, "projects">) {
+  const [selectedProject, setSelectedProject] = useState("");
+  const groups = projects.filter((project) => project.title && project.technologies.length);
+  if (!groups.length) return null;
 
-  function navigate(event: KeyboardEvent<HTMLButtonElement>, index: number) {
-    const count = disciplines.length;
-    const destinations: Partial<Record<string, number>> = { ArrowRight: (index + 1) % count, ArrowLeft: (index + count - 1) % count, Home: 0, End: count - 1 };
-    const next = destinations[event.key];
-    if (next === undefined) return;
-    event.preventDefault();
-    setActive(next);
-    buttons.current[next]?.focus();
-  }
-
+  const active = groups.find((project) => project.id === selectedProject);
+  const technologies = active ? active.technologies : Array.from(new Set(groups.flatMap((project) => project.technologies)));
   return (
     <div className={styles.toolkit}>
-      <h3 className={styles.subheading}>My toolkit</h3>
-      <div className={styles.tabs} role="tablist" aria-label="Skill categories">
-        {disciplines.map((discipline, index) => (
-          <button key={discipline.name} type="button" role="tab" id={`atlas-stack-tab-${index}`}
-            ref={(node) => { buttons.current[index] = node; }}
-            aria-selected={active === index} aria-controls={`atlas-stack-panel-${index}`}
-            tabIndex={active === index ? 0 : -1} onClick={() => setActive(index)} onKeyDown={(event) => navigate(event, index)}>
-            {discipline.name}
-          </button>
-        ))}
+      <div className={styles.toolHeading}>
+        <h3 className={styles.subheading}>Project toolkit</h3>
+        <label className={styles.toolSelect}>
+          <select aria-label="Show technologies by project" value={active?.id || ""} onChange={(event) => setSelectedProject(event.target.value)}>
+            <option value="">All projects</option>
+            {groups.map((project) => <option key={project.id} value={project.id}>{project.title}</option>)}
+          </select>
+          <ChevronDown size={14} aria-hidden="true" />
+        </label>
       </div>
-      {disciplines.map((discipline, index) => (
-        <div role="tabpanel" key={discipline.name} id={`atlas-stack-panel-${index}`} hidden={active !== index}
-          aria-labelledby={`atlas-stack-tab-${index}`} tabIndex={0}>
-          <ul className={styles.skillList}>{discipline.skills.map((skill) => <li key={skill}>{skill}</li>)}</ul>
-        </div>
-      ))}
+      <div aria-live="polite" aria-atomic="true" className={styles.skillsStage}>
+        <ul key={active?.id || "all"} className={styles.skillList}>
+          {technologies.map((skill, index) => (
+            <li key={skill} style={{ animationDelay: `${Math.min(index, 6) * 36}ms` }}>{skill}</li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }
 
-function Experience() {
+function Services({ services, unavailable }: Pick<PortfolioData, "services" | "unavailable">) {
+  if (!services.length && !unavailable.includes("services")) return null;
+  return (
+    <section id="services" className={styles.services} aria-labelledby="services-title">
+      <div className="atlas-shell">
+        <header className={styles.servicesHeader} data-reveal>
+          <p className={styles.eyebrow}><span />Services</p>
+          <h2 id="services-title" className={styles.title}>How I can help<span>.</span></h2>
+        </header>
+        {services.length ? (
+          <div className={styles.serviceGrid}>
+            {services.map((service) => (
+              <article className={styles.service} key={service.id} data-reveal>
+                <div aria-hidden="true" className={styles.serviceMark}><i /><i /><i /></div>
+                {service.title && <h3>{service.title}</h3>}
+                {service.description && <p>{service.description}</p>}
+              </article>
+            ))}
+          </div>
+        ) : <p className={styles.emptyState}>Services are temporarily unavailable.</p>}
+      </div>
+    </section>
+  );
+}
+
+function Experience({ roles, unavailable }: Pick<PortfolioData, "roles" | "unavailable">) {
   const [expanded, setExpanded] = useState(false);
   return (
     <section id="experience" className={styles.chapter} aria-labelledby="experience-title">
@@ -80,30 +83,38 @@ function Experience() {
           </a>
         </header>
         <div data-reveal>
-          <ol className={styles.roles} id="atlas-experience-roles">
-            {roles.map((job, index) => (
-              <li key={job.company} hidden={!expanded && index >= 3}>
-                <div>
-                  <h3>{job.company}</h3>
-                  <p>{job.role}</p>
-                </div>
-                <span className={styles.roleDate}>{job.from ? "Started " : ""}{job.date}</span>
-              </li>
-            ))}
-          </ol>
-          <button type="button" aria-expanded={expanded} aria-controls="atlas-experience-roles" className={styles.expand} onClick={() => setExpanded(!expanded)}>
-            {expanded ? <Minus size={15} aria-hidden="true" /> : <Plus size={15} aria-hidden="true" />}
-            {expanded ? "Show fewer roles" : "Show earlier roles"}
-          </button>
+          {roles.length ? (
+            <ol className={styles.roles} id="atlas-experience-roles">
+              {roles.map((job, index) => (
+                <li key={job.id} hidden={!expanded && index >= 3}>
+                  <div>
+                    <h3>{job.company || job.role}</h3>
+                    {job.company && job.role && <p>{job.role}</p>}
+                    {job.description && <p className={styles.roleDetail}>{job.description}</p>}
+                  </div>
+                  {job.date && <span className={styles.roleDate}>{job.date}</span>}
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className={styles.emptyState}>{unavailable.includes("roles") ? "Experience is temporarily unavailable." : "No roles published yet."}</p>
+          )}
+          {roles.length > 3 && (
+            <button type="button" aria-expanded={expanded} aria-controls="atlas-experience-roles" className={styles.expand} onClick={() => setExpanded(!expanded)}>
+              {expanded ? <Minus size={15} aria-hidden="true" /> : <Plus size={15} aria-hidden="true" />}
+              {expanded ? "Show fewer roles" : "Show more roles"}
+            </button>
+          )}
         </div>
       </div>
     </section>
   );
 }
 
-function ClientNotes() {
-  const [index, setIndex] = useState(0);
-  const note = testimonials[index];
+function ClientNotes({ testimonials, unavailable }: Pick<PortfolioData, "testimonials" | "unavailable">) {
+  const [selectedId, setSelectedId] = useState("");
+  const index = Math.max(0, testimonials.findIndex((note) => note.id === selectedId));
+  const selectRelative = (step: number) => setSelectedId(testimonials[(index + step + testimonials.length) % testimonials.length].id);
   return (
     <section id="testimonials" className={styles.notes} aria-labelledby="notes-title">
       <div className={`atlas-shell ${styles.split}`}>
@@ -112,20 +123,30 @@ function ClientNotes() {
           <h2 id="notes-title" className={styles.title}>Client notes<span>.</span></h2>
         </header>
         <div className={styles.quotePanel} data-reveal>
-          <div aria-live="polite" aria-atomic="true">
-            <figure key={index} className={styles.quote}>
-              <blockquote>“{note.content}”</blockquote>
-              <figcaption>
-                <span className={styles.avatar} aria-hidden="true">{note.avatarText}</span>
-                <div><strong>{note.name}</strong><span>{note.project}</span></div>
-              </figcaption>
-            </figure>
-          </div>
-          <div className={styles.noteControls}>
-            <button type="button" aria-label="Previous testimonial" onClick={() => setIndex((index + testimonials.length - 1) % testimonials.length)}><ArrowLeft size={16} /></button>
-            <span aria-label={`Testimonial ${index + 1} of ${testimonials.length}`}>{String(index + 1).padStart(2, "0")} / {String(testimonials.length).padStart(2, "0")}</span>
-            <button type="button" aria-label="Next testimonial" onClick={() => setIndex((index + 1) % testimonials.length)}><ArrowRight size={16} /></button>
-          </div>
+          {testimonials.length ? (
+            <div aria-live="polite" aria-atomic="true" className={styles.quoteStage}>
+              {testimonials.map((note, i) => (
+                <figure key={note.id} className={styles.quote} aria-hidden={i !== index}>
+                  <blockquote>“{note.content}”</blockquote>
+                  {(note.name || note.position) && (
+                    <figcaption>
+                      {note.avatarText && <span className={styles.avatar} aria-hidden="true">{note.avatarText}</span>}
+                      <div>{note.name && <strong>{note.name}</strong>}{note.position && <span>{note.position}</span>}</div>
+                    </figcaption>
+                  )}
+                </figure>
+              ))}
+            </div>
+          ) : (
+            <p className={styles.emptyState}>{unavailable.includes("testimonials") ? "Testimonials are temporarily unavailable." : "No testimonials published yet."}</p>
+          )}
+          {testimonials.length > 1 && (
+            <div className={styles.noteControls}>
+              <button type="button" aria-label="Previous testimonial" onClick={() => selectRelative(-1)}><ArrowLeft size={16} /></button>
+              <span aria-label={`Testimonial ${index + 1} of ${testimonials.length}`}>{String(index + 1).padStart(2, "0")} / {String(testimonials.length).padStart(2, "0")}</span>
+              <button type="button" aria-label="Next testimonial" onClick={() => selectRelative(1)}><ArrowRight size={16} /></button>
+            </div>
+          )}
         </div>
       </div>
     </section>
@@ -168,6 +189,7 @@ function Contact() {
 }
 
 export default function Profile() {
+  const data = useAtlasData();
   return (
     <>
       <section id="about" className={styles.about} aria-labelledby="about-title">
@@ -182,14 +204,17 @@ export default function Profile() {
           <div className={styles.bio} data-reveal>
             <p className={styles.eyebrow}><span />About me</p>
             <h2 id="about-title" className={styles.title}>Behind the code<span>.</span></h2>
-            <p className={styles.lede}>Hi, I’m Sparsh. I build interfaces people can feel at home in, and the systems that keep them running.</p>
-            <p className={styles.bodyText}>I studied computer science at Maharaja Agrasen Institute of Technology in Delhi. My work spans real-time editors, developer tools, and web and mobile apps for creative studios.</p>
-            <Toolkit />
+            <p className={styles.lede}>Hi, I’m Sparsh. Welcome to my corner of the web.</p>
+            <a className={styles.subtleLink} href={profiles[0].url} target="_blank" rel="noreferrer">
+              Visit my GitHub <ArrowUpRight size={15} aria-hidden="true" />
+            </a>
+            <Toolkit projects={data.projects} />
           </div>
         </div>
       </section>
-      <Experience />
-      <ClientNotes />
+      <Services services={data.services.filter(service => service.title || service.description)} unavailable={data.unavailable} />
+      <Experience roles={data.roles.filter(role => role.role || role.company)} unavailable={data.unavailable} />
+      <ClientNotes testimonials={data.testimonials.filter(note => note.content)} unavailable={data.unavailable} />
       <Contact />
       <footer className={styles.footer}>
         <div className={`atlas-shell ${styles.footerInner}`}>

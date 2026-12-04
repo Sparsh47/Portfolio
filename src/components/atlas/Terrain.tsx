@@ -36,7 +36,7 @@ function elevation(x: number, z: number) {
 }
 
 function makeSurface(): Surface {
-  const cols = 77, rows = 59;
+  const cols = 61, rows = 47;
   const vertices: Vertex[] = [];
   const faces: Face[] = [];
   let summit = 0;
@@ -167,6 +167,7 @@ function createRenderer(context: CanvasRenderingContext2D) {
 export default function Terrain() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const coordsRef = useRef<HTMLSpanElement>(null);
+  const targetRef = useRef({ angle: INITIAL_ANGLE, tilt: INITIAL_TILT });
   const cameraRef = useRef({ angle: INITIAL_ANGLE, tilt: INITIAL_TILT });
   const dragRef = useRef<{ x: number; y: number; angle: number; tilt: number } | null>(null);
   const redraw = useRef<() => void>(() => {});
@@ -181,67 +182,80 @@ export default function Terrain() {
     if (!canvas || !context) return;
     const render = createRenderer(context);
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let width = 0, height = 0, frame = 0, lastTime = 0, visible = true;
-    function draw() {
-      const { angle, tilt } = cameraRef.current;
-      render(width, height, angle, tilt);
-      if (coordsRef.current) {
-        const azimuth = ((Math.round(angle * 180 / Math.PI) % 360) + 360) % 360;
-        coordsRef.current.textContent = `AZ ${String(azimuth).padStart(3, "0")}°  /  EL ${Math.round(Math.asin(tilt) * 180 / Math.PI)}°`;
-      }
+    let width = 0, height = 0, frame = 0, lastTime = 0, visible = false;
+    let firstFrame = true;
+    function schedule() {
+      if (!frame && visible && !document.hidden && width && height) frame = requestAnimationFrame(tick);
     }
     function tick(time: number) {
       frame = 0;
-      if (!visible || document.hidden) return;
-      if (time - lastTime >= 65) {
-        if (playingRef.current && !dragRef.current && lastTime) {
-          cameraRef.current.angle += Math.min(time - lastTime, 120) * 0.000035;
-        }
-        draw();
-        lastTime = time;
+      if (!visible || document.hidden) {
+        lastTime = 0;
+        return;
       }
-      if (playingRef.current) frame = requestAnimationFrame(tick);
+      const camera = cameraRef.current, target = targetRef.current;
+      const rotating = playingRef.current && !dragRef.current;
+      const settling = Math.abs(camera.angle - target.angle) + Math.abs(camera.tilt - target.tilt) > 0.0003;
+      const elapsed = lastTime ? Math.min(time - lastTime, 64) : 16.7;
+      // Limit the continuous idle orbit, while letting direct input sample every frame.
+      if (rotating && !settling && lastTime && elapsed < 1000 / 30 - 1) {
+        schedule();
+        return;
+      }
+      if (rotating) {
+        const turn = elapsed * 0.000027;
+        camera.angle += turn;
+        target.angle += turn;
+      }
+      const blend = motion.matches || !settling ? 1 : 1 - Math.exp(-elapsed / 108);
+      camera.angle += (target.angle - camera.angle) * blend;
+      camera.tilt += (target.tilt - camera.tilt) * blend;
+      render(width, height, camera.angle, camera.tilt);
+      const azimuth = ((Math.round(camera.angle * 180 / Math.PI) % 360) + 360) % 360;
+      const label = `AZ ${String(azimuth).padStart(3, "0")}°  /  EL ${Math.round(Math.asin(camera.tilt) * 180 / Math.PI)}°`;
+      if (coordsRef.current && coordsRef.current.textContent !== label) coordsRef.current.textContent = label;
+      if (firstFrame) {
+        setReady(true);
+        firstFrame = false;
+      }
+      lastTime = time;
+      if (rotating || (settling && !motion.matches)) schedule();
+      else lastTime = 0;
     }
-    function restart() {
-      if (frame) cancelAnimationFrame(frame);
-      frame = 0;
+    function resume() {
       lastTime = 0;
-      if (visible && !document.hidden) {
-        draw();
-        if (playingRef.current) frame = requestAnimationFrame(tick);
-      }
+      schedule();
     }
     function resetMotion() {
       playingRef.current = !motion.matches;
       setPlaying(playingRef.current);
-      restart();
+      resume();
     }
     const resize = new ResizeObserver(() => {
       const rect = canvas.getBoundingClientRect();
       width = rect.width;
       height = rect.height;
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
-      restart();
-      setReady(true);
+      resume();
     });
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
-      restart();
+      resume();
     });
-    redraw.current = restart;
+    redraw.current = schedule;
     resize.observe(canvas);
     observer.observe(canvas);
     resetMotion();
     motion.addEventListener("change", resetMotion);
-    document.addEventListener("visibilitychange", restart);
+    document.addEventListener("visibilitychange", resume);
     return () => {
       resize.disconnect();
       observer.disconnect();
       motion.removeEventListener("change", resetMotion);
-      document.removeEventListener("visibilitychange", restart);
+      document.removeEventListener("visibilitychange", resume);
       cancelAnimationFrame(frame);
       redraw.current = () => {};
     };
@@ -250,6 +264,11 @@ export default function Terrain() {
   function setSpin(next: boolean) {
     playingRef.current = next;
     setPlaying(next);
+    redraw.current();
+  }
+
+  function releaseDrag() {
+    dragRef.current = null;
     redraw.current();
   }
 
@@ -276,18 +295,18 @@ export default function Terrain() {
             const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
             if (Math.abs(dx) + Math.abs(dy) < 3) return;
             if (playingRef.current) setSpin(false);
-            cameraRef.current.angle = drag.angle + dx * 0.007;
-            cameraRef.current.tilt = clamp(drag.tilt + dy * 0.002, 0.18, 0.77);
+            targetRef.current.angle = drag.angle + dx * 0.006;
+            targetRef.current.tilt = clamp(drag.tilt + dy * 0.0018, 0.18, 0.77);
             redraw.current();
           }}
-          onLostPointerCapture={() => { dragRef.current = null; }}
-          onPointerCancel={() => { dragRef.current = null; }}
-          onPointerUp={() => { dragRef.current = null; }}
+          onLostPointerCapture={releaseDrag}
+          onPointerCancel={releaseDrag}
+          onPointerUp={releaseDrag}
           onKeyDown={event => {
             if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
             event.preventDefault();
             setSpin(false);
-            const camera = cameraRef.current;
+            const camera = targetRef.current;
             if (event.key === "ArrowLeft") camera.angle -= 0.12;
             if (event.key === "ArrowRight") camera.angle += 0.12;
             if (event.key === "ArrowUp") camera.tilt = clamp(camera.tilt + 0.06, 0.18, 0.77);
@@ -306,7 +325,9 @@ export default function Terrain() {
             {playing ? <Pause size={12} /> : <Play size={12} />}
           </button>
           <button type="button" aria-label="Reset terrain view" title="Reset view" onClick={() => {
-            cameraRef.current = { angle: INITIAL_ANGLE, tilt: INITIAL_TILT };
+            const angle = cameraRef.current.angle;
+            const delta = INITIAL_ANGLE - angle;
+            targetRef.current = { angle: angle + Math.atan2(Math.sin(delta), Math.cos(delta)), tilt: INITIAL_TILT };
             setSpin(false);
           }}><RotateCcw size={13} /></button>
         </span>

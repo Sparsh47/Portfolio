@@ -25,7 +25,7 @@
 .annotation { top: 8px; left: 15px; gap: 8px; z-index: 1; }
 .annotation span:not(.dot) { color: #676863; }
 .dot { width: 5px; height: 5px; border: 1px solid #e38b5a; }
-.coordinates { bottom: 9px; right: 13px; font-variant-numeric: tabular-nums; }
+.coordinates { top: 8px; right: 13px; font-variant-numeric: tabular-nums; }
 .frame { position: absolute; inset: 0; pointer-events: none; }
 .frame i { position: absolute; height: 9px; width: 9px; color: #68665c; }
 .frame i::before, .frame i::after { content: ""; background: currentColor; position: absolute; }
@@ -53,4 +53,7 @@
   from { clip-path: inset(0 0 100% 0); opacity: .4; }
   to { clip-path: inset(0); opacity: 1; }
 }
-@media (prefers-reduced-motion: no-preference) { .canvas { animation: trace-in .85s cubic-bezier(.2,.75,.2,1) both; } }
+@media (prefers-reduced-motion: no-preference) {
+  .canvas { animation: trace-in 1.45s cubic-bezier(.24,.61,.25,1) both; }
+  .canvas:focus-visible { animation: none; }
+}

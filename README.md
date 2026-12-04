@@ -8,4 +8,6 @@ Use Node.js 22. From the repository root, run `npm ci` and `npm run dev`, then v
 
 ## Update the portfolio
 
-Edit the introduction in `src/app/page.tsx`. The components in `src/components/atlas` contain the terrain, navigation, project case studies, career history, and testimonials. Fonts, artwork, and portfolio content are served locally. Contact links open the visitor’s mail client and the email address can also be copied.
+The browser reads the default Firestore database in `portfolio-website-copy`, the Firebase project selected by `v1`. Edit the `projects`, `work-ex`, `services`, and `testimonials` collections there. The browser needs read access to those public collections at `firestore.googleapis.com` and access to the hosts in project image URLs. No database writes or service-account credentials are needed. A failed collection shows a retry state.
+
+Each project has a shareable `/projects/<document-id>` page. Its description, image frames, technology notes, and links use the fields from its document. The introduction and owner contact links live in the app shell. The generated guide artwork is `public/pip-field-guide.webp`.

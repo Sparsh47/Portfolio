@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { ArrowUpRight, Github, Menu, X } from "lucide-react";
 
 const sections = [
   { id: "home", label: "Home" },
@@ -34,20 +34,40 @@ export default function AtlasNavigation() {
     update();
     window.addEventListener("scroll", scroll, { passive: true });
     window.addEventListener("resize", scroll);
-    const reveal = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("atlas-entered");
-          reveal.unobserve(entry.target);
-        }
-      }
-    }, { rootMargin: "0px 0px -3% 0px" });
-    document.querySelectorAll("[data-reveal], #work h2, #about h2, #experience h2, #testimonials h2, #contact h2").forEach(el => reveal.observe(el));
     return () => {
       window.removeEventListener("scroll", scroll);
       window.removeEventListener("resize", scroll);
       cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (motion.matches || !("IntersectionObserver" in window)) return;
+    const reveal = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (isIntersecting) {
+          target.classList.remove("atlas-reveal-pending");
+          reveal.unobserve(target);
+        }
+      }
+    }, { rootMargin: "0px 0px 6% 0px" });
+    const candidates = document.querySelectorAll("[data-reveal], main section h2");
+    const pending = Array.from(candidates).filter(el =>
+      !el.parentElement?.closest("[data-reveal]") && el.getBoundingClientRect().top >= innerHeight
+    );
+    for (const el of pending) {
+      el.classList.add("atlas-reveal", "atlas-reveal-pending");
+      reveal.observe(el);
+    }
+    function showAll() {
       reveal.disconnect();
+      pending.forEach(el => el.classList.remove("atlas-reveal", "atlas-reveal-pending"));
+    }
+    motion.addEventListener("change", showAll);
+    return () => {
+      showAll();
+      motion.removeEventListener("change", showAll);
     };
   }, []);
 
@@ -83,7 +103,7 @@ export default function AtlasNavigation() {
         <nav className={`atlas-nav ${open ? "is-open" : ""}`} id="atlas-nav" aria-label="Main navigation">
           {sections.map(({ id, label }) => <a key={id} href={`#${id}`} aria-current={active === id ? "location" : undefined} onClick={() => setOpen(false)}>{label}</a>)}
         </nav>
-        <a className="work-status" href="#contact"><i aria-hidden="true" />Available for work</a>
+        <a className="work-status" href="https://github.com/Sparsh47" target="_blank" rel="noreferrer"><Github size={13} aria-hidden="true" /> GitHub <ArrowUpRight size={11} aria-hidden="true" /></a>
       </div>
     </header>
   );
