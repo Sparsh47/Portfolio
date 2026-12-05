@@ -42,6 +42,47 @@ button:enabled { cursor: pointer; }
 .work-status:hover { border-color: #81936e; }
 .work-status i { height: 6px; width: 6px; border-radius: 50%; background: #a6c695; box-shadow: 0 0 8px #a6c69545; }
 .atlas-menu-toggle, .atlas-nav .nav-direction { display: none; }
+html:has(.atlas-menu-dialog[open]), body:has(.atlas-menu-dialog[open]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.atlas-menu-dialog {
+  position: fixed; inset: 0; margin: 0; padding: 0; border: 0;
+  width: 100%; max-width: none; height: 100%; height: 100dvh; max-height: none;
+  overflow: hidden; overscroll-behavior: none;
+  color: var(--paper); background-color: #171815;
+  background-image: linear-gradient(#a79e7809 1px, transparent 1px), linear-gradient(90deg, #a79e7809 1px, transparent 1px);
+  background-size: 42px 42px;
+}
+.atlas-menu-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.atlas-menu-dialog::backdrop { background: var(--surface); }
+.atlas-menu-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) var(--shell-edge) 8px;
+  border-bottom: 1px solid var(--rule); background: var(--surface);
+}
+.atlas-menu-bar h2 {
+  display: flex; align-items: center; gap: 10px; margin: 0;
+  font: 500 14px/1.3 var(--font-mono), monospace; color: var(--signal);
+}
+.atlas-menu-links {
+  display: grid; grid-auto-rows: minmax(48px, 1fr); align-content: start;
+  padding: 8px var(--shell-edge) max(16px, env(safe-area-inset-bottom, 0px));
+  overflow-y: auto; overscroll-behavior: contain;
+}
+.atlas-menu-links a {
+  display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #424238;
+  font-size: clamp(1.6rem, min(8vw, 6dvh), 3.5rem); line-height: 1.1; letter-spacing: -.045em;
+}
+.atlas-menu-links a[aria-current] { color: var(--signal); }
+.atlas-menu-links .nav-direction { margin-left: auto; }
+.atlas-menu-links a:focus-visible { outline-offset: -2px; }
+@media (orientation: landscape) {
+  .atlas-menu-links { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 6vw; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .atlas-menu-dialog[open] .atlas-menu-links { animation: atlas-rise .35s ease-out both; }
+}
 .atlas-hero { position: relative; isolation: isolate; overflow: clip; background: #101111; }
 .atlas-hero::before { content: ''; z-index: -1; position: absolute; inset: 0; background-image: linear-gradient(#b7ac9c0a 1px, transparent 1px), linear-gradient(90deg,#b7ac9c0a 1px,transparent 1px); background-position: center center; background-size: 59px 59px; mask-image: linear-gradient(105deg, #0009, #000 70%); }
 .hero-inner { position: relative; display: grid; grid-template: "heading terrain" auto "summary terrain" auto / minmax(0,45fr) minmax(0,55fr); align-items: center; padding-block: clamp(46px, 4.2vw, 74px) 26px; }
@@ -97,7 +138,7 @@ button:enabled { cursor: pointer; }
   .atlas-brand, .atlas-nav a, .work-status { min-height: 44px; }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 860px), (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
   :root { --header-height: 62px; }
   .atlas-header-inner { gap: 10px; }
   .atlas-brand { min-height: 44px; }
@@ -108,16 +149,7 @@ button:enabled { cursor: pointer; }
     border: 1px solid #554333; border-radius: 5px; font: 12px var(--font-mono),monospace;
   }
   .atlas-menu-toggle svg { color: var(--signal); }
-  .atlas-menu-toggle[aria-expanded="true"] { border-color: var(--signal); }
   .atlas-nav { display: none; }
-  .atlas-nav.is-open {
-    position: absolute; inset: 100% 0 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 20px; padding: 8px var(--shell-edge) 16px; background: #181916; border-block: 1px solid var(--rule);
-    box-shadow: 0 15px 40px #0006; overflow: auto; overscroll-behavior: contain; max-height: calc(100dvh - var(--header-height) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-  }
-  .atlas-nav a { min-height: 48px; padding-inline: 4px; font-size: 15px; border-bottom: 1px solid #383932; }
-  .atlas-nav .nav-direction { display: block; margin-left: auto; color: #9b9b90; }
-  .atlas-nav a[aria-current] .nav-direction { color: var(--signal); }
 }
 @media (min-width: 681px) and (max-width: 1100px) and (orientation: portrait) {
   .hero-inner {

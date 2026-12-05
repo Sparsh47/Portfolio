@@ -16,7 +16,7 @@ export default function AtlasNavigation() {
   const [active, setActive] = useState("home");
   const [open, setOpen] = useState(false);
   const header = useRef<HTMLElement>(null);
-  const menuButton = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     const targets = sections.map(({ id }) => document.getElementById(id)).filter((el): el is HTMLElement => Boolean(el));
@@ -74,38 +74,50 @@ export default function AtlasNavigation() {
 
   useEffect(() => {
     if (!open) return;
-    function dismiss(event: KeyboardEvent) {
-      if (event.key === "Escape") { setOpen(false); menuButton.current?.focus(); }
-    }
-    const outside = (event: Event) => {
-      if (event.target instanceof Node && !header.current?.contains(event.target)) setOpen(false);
-    };
-    const wide = window.matchMedia("(min-width: 861px)");
-    const resize = () => { if (wide.matches) setOpen(false); };
-    document.addEventListener("keydown", dismiss);
-    document.addEventListener("pointerdown", outside);
-    document.addEventListener("focusin", outside);
-    wide.addEventListener("change", resize);
+    const compact = window.matchMedia("(max-width: 860px), (pointer: coarse) and (orientation: landscape) and (max-height: 500px)");
+    const close = () => menu.current?.close();
+    const resize = () => { if (!compact.matches) close(); };
+    resize();
+    compact.addEventListener("change", resize);
+    window.addEventListener("hashchange", close);
     return () => {
-      document.removeEventListener("keydown", dismiss);
-      document.removeEventListener("pointerdown", outside);
-      document.removeEventListener("focusin", outside);
-      wide.removeEventListener("change", resize);
+      compact.removeEventListener("change", resize);
+      window.removeEventListener("hashchange", close);
     };
   }, [open]);
+
+  const links = sections.map(({ id, label }) => (
+    <a key={id} href={`#${id}`} aria-current={active === id ? "location" : undefined} onClick={() => menu.current?.close()}>
+      {label}<ArrowUpRight className="nav-direction" size={20} aria-hidden="true" />
+    </a>
+  ));
 
   return (
     <header className="atlas-header" ref={header}>
       <div className="atlas-shell atlas-header-inner">
-        <a href="#home" aria-label="Sparsh Shandilya, home" className="atlas-brand" onClick={() => setOpen(false)}>
+        <a href="#home" aria-label="Sparsh Shandilya, home" className="atlas-brand">
           <span aria-hidden="true" className="atlas-brand-mark" />sparsh<span className="atlas-brand-domain">.dev</span>
         </a>
-        <button className="atlas-menu-toggle" ref={menuButton} onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="atlas-nav" aria-label={open ? "Close navigation" : "Open navigation"}>{open ? <X size={17} /> : <Map size={17} />}<span>Index</span></button>
-        <nav className={`atlas-nav ${open ? "is-open" : ""}`} id="atlas-nav" aria-label="Main navigation">
-          {sections.map(({ id, label }) => <a key={id} href={`#${id}`} aria-current={active === id ? "location" : undefined} onClick={() => setOpen(false)}>{label}<ArrowUpRight className="nav-direction" size={15} aria-hidden="true" /></a>)}
-        </nav>
+        <button type="button" className="atlas-menu-toggle" aria-haspopup="dialog" aria-expanded={open} aria-controls="atlas-menu" aria-label="Open navigation"
+          onClick={event => {
+            event.currentTarget.focus({ preventScroll: true });
+            menu.current?.showModal();
+            setOpen(true);
+          }}>
+          <Map size={17} aria-hidden="true" /><span>Index</span>
+        </button>
+        <nav className="atlas-nav" aria-label="Main navigation">{links}</nav>
         <a className="work-status" aria-label="Sparsh on GitHub" href="https://github.com/Sparsh47" target="_blank" rel="noreferrer"><Github size={13} aria-hidden="true" /><span className="github-label">GitHub</span><ArrowUpRight size={11} aria-hidden="true" /></a>
       </div>
+      <dialog ref={menu} id="atlas-menu" className="atlas-menu-dialog" aria-labelledby="atlas-menu-title" onClose={event => setOpen(event.currentTarget.open)}>
+        <div className="atlas-menu-bar">
+          <h2 id="atlas-menu-title"><Map size={20} aria-hidden="true" />Index</h2>
+          <button type="button" className="atlas-menu-toggle" aria-label="Close navigation" onClick={() => menu.current?.close()}>
+            <X size={18} aria-hidden="true" />Close
+          </button>
+        </div>
+        <nav className="atlas-menu-links" aria-label="Main navigation">{links}</nav>
+      </dialog>
     </header>
   );
 }
