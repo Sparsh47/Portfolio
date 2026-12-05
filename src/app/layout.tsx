@@ -10,7 +10,6 @@ const mono = localFont({ src: "./fonts/GeistMono.woff2", variable: "--font-mono"
 export const metadata: Metadata = {
   title: "Sparsh Shandilya — Full-stack Developer",
   description: "Explore Sparsh Shandilya’s full-stack development work, from collaborative editors to API tooling, and get in touch.",
-  icons: { icon: "/atlas-mark.svg" },
 };
 
 export const viewport: Viewport = { themeColor: "#101111" };
