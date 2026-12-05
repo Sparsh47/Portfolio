@@ -1,5 +1,8 @@
 .overlay {
-  position: fixed; inset: 0; z-index: 300; isolation: isolate; overflow: hidden;
+  position: fixed; inset: 0; z-index: 300; isolation: isolate;
+  overflow: auto; overscroll-behavior: contain;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
   background:
     radial-gradient(ellipse at 49% 42%, #39261a50, transparent 50%),
     radial-gradient(ellipse at 50% 32%, #181a17 0, #101111 67%);
@@ -14,11 +17,15 @@
   mask-image: radial-gradient(ellipse at 50% 45%, black 16%, transparent 83%);
 }
 .overlay[data-leaving] { opacity: 0; pointer-events: none; }
-.shell { width: min(89.5%, 1440px); height: 100%; position: relative; margin-inline: auto; display: grid; place-items: center; }
-.brand { position: absolute; top: max(28px, env(safe-area-inset-top)); left: 0; display: flex; align-items: center; font: 570 21px/1 var(--font-sans), Arial, sans-serif; letter-spacing: -.06em; }
+.shell {
+  width: min(89.5%, 1440px); min-height: 100%; margin-inline: auto;
+  display: grid; grid-template-rows: auto 1fr; place-items: center;
+  padding-block: clamp(18px, 3vh, 28px); gap: clamp(12px, 2.5vh, 24px);
+}
+.brand { justify-self: start; display: flex; align-items: center; font: 570 21px/1 var(--font-sans), Arial, sans-serif; letter-spacing: -.06em; }
 .brand span { color: #96958d; }
 .brand i { width: 28px; height: 28px; margin-right: 10px; background: url('/atlas-mark.svg') center / contain no-repeat; }
-.stage { width: min(100%, 600px); padding-block: 72px; position: relative; transition: transform .76s cubic-bezier(.55,0,.32,1); }
+.stage { width: min(100%, 600px); min-width: 0; position: relative; transition: transform .76s cubic-bezier(.55,0,.32,1); }
 .overlay[data-leaving] .stage { transform: translateY(-10px); }
 .plot { position: relative; }
 .plot::before { content: ""; position: absolute; inset: 6% 12%; pointer-events: none; background: radial-gradient(ellipse, #f77d3010, transparent 70%); }
@@ -34,23 +41,34 @@
 .readout { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #b6b3a9; font: 500 10px/1.45 var(--font-mono), monospace; letter-spacing: .085em; text-transform: uppercase; }
 .state { display: inline-flex; align-items: center; gap: 8px; }
 .state i { width: 5px; height: 5px; background: #f59254; box-shadow: 0 0 6px #ef773c65; }
-.count { font-variant-numeric: tabular-nums; }
+.count { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .count strong { color: #f9ab7a; font-weight: 500; }
 .progress { margin-top: 11px; background: #383934; height: 2px; overflow: hidden; }
 .progress span { display: block; height: 100%; width: 100%; background: #ff884c; transform-origin: left; transition: transform .65s cubic-bezier(.24,.72,.22,1); }
 .srOnly { position: absolute; height: 1px; width: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 600px) {
-  .brand { top: max(21px, env(safe-area-inset-top)); font-size: 19px; }
+  .brand { font-size: 19px; }
   .brand i { width: 25px; height: 25px; margin-right: 8px; }
-  .copy { width: min(86%, 360px); margin-top: 29px; }
+  .copy { width: min(100%, 360px); margin-top: clamp(20px, 4vh, 29px); }
   .copy h2 { margin-bottom: 25px; font-size: clamp(25px, 7.4vw, 38px); }
   .readout { font-size: 9px; letter-spacing: .055em; }
 }
-@media (max-height: 490px) and (min-width: 560px) {
-  .stage { max-width: 430px; padding-block: 35px 12px; }
-  .brand { top: 14px; }
+@media (max-height: 490px) {
+  .shell { padding-block: 12px; gap: 8px; }
+  .brand { font-size: 17px; }
+  .brand i { width: 22px; height: 22px; }
+  .plot { width: min(100%, 75vh); margin-inline: auto; }
   .copy { margin-top: 10px; }
-  .copy h2 { font-size: 27px; margin-bottom: 14px; }
+  .copy h2 { font-size: clamp(23px, 4vw, 30px); margin-bottom: 14px; }
+}
+@media (max-height: 490px) and (min-width: 500px) {
+  .stage {
+    width: min(100%, 880px); display: grid; align-items: center;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: clamp(18px, 4vw, 40px);
+  }
+  .plot, .copy { width: 100%; margin: 0; }
+  .copy h2 { text-align: left; text-wrap: balance; }
 }
 @media (prefers-reduced-motion: reduce) {
   .highlight, .beam { animation: none; }

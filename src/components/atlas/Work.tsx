@@ -17,8 +17,9 @@ export default function Work() {
       <div className="atlas-shell">
         <div className={styles.headingRow}>
           <div><p className={styles.eyebrow}><span />Portfolio / Work</p><h2 id="work-title">Selected work<span>.</span></h2></div>
-          {projects.length > 2 && <button className={styles.all} type="button" aria-controls="work-projects" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-            {expanded ? "Show featured" : "View all projects"}{expanded ? <ChevronDown size={15} /> : <ArrowDownRight size={15} />}
+          {projects.length > 2 && <button className={styles.all} type="button" aria-controls="work-projects" aria-expanded={expanded} aria-label={expanded ? "Show featured" : "View all projects"} onClick={() => setExpanded(!expanded)}>
+            <span className={styles.allLong}>{expanded ? "Show featured" : "View all projects"}</span>
+            <span className={styles.allShort}>{expanded ? "Featured" : `All ${projects.length}`}</span>{expanded ? <ChevronDown size={15} /> : <ArrowDownRight size={15} />}
           </button>}
         </div>
         {projects.length ? (

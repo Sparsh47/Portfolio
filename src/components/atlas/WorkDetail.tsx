@@ -109,15 +109,19 @@ export default function WorkDetail({ id }: { id: string }) {
         {project ? (
           <>
             <div className={styles.detailIntro}>
-              <p className={styles.eyebrow}><span />Selected work{project.type && ` / ${project.type}`}</p>
-              <h1>{project.title}<span>.</span></h1>
-              {project.description && <p className={styles.lede}>{project.description}</p>}
-              {(project.liveUrl || project.githubUrl) && <div className={styles.actions}>
-                {project.liveUrl && <a className="action action-primary" href={project.liveUrl} target="_blank" rel="noreferrer">Visit project <ArrowUpRight size={17} /></a>}
-                {project.githubUrl && <a className="action action-secondary" href={project.githubUrl} target="_blank" rel="noreferrer"><Github size={17} /> View source <ArrowUpRight size={16} /></a>}
+              <div className={styles.titleBlock}>
+                <p className={styles.eyebrow}><span />Selected work{project.type && ` / ${project.type}`}</p>
+                <h1>{project.title}<span>.</span></h1>
+              </div>
+              <WorkPreview key={project.id} project={project} index={index} interactive />
+              {(project.description || project.liveUrl || project.githubUrl) && <div className={styles.overview}>
+                {project.description && <p className={styles.lede}>{project.description}</p>}
+                {(project.liveUrl || project.githubUrl) && <div className={styles.actions}>
+                  {project.liveUrl && <a className="action action-primary" href={project.liveUrl} target="_blank" rel="noreferrer">Visit project <ArrowUpRight size={17} /></a>}
+                  {project.githubUrl && <a className="action action-secondary" href={project.githubUrl} target="_blank" rel="noreferrer"><Github size={17} /> View source <ArrowUpRight size={16} /></a>}
+                </div>}
               </div>}
             </div>
-            <WorkPreview key={project.id} project={project} index={index} interactive />
             <TechnicalNotes project={project} />
             {next && <Link className={styles.nextProject} href={`/projects/${encodeURIComponent(next.id)}`}>
               <div><span className={styles.kind}>Next project</span><strong>{next.title}</strong></div><ArrowRight size={27} />

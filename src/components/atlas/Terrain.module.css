@@ -46,7 +46,7 @@
 .controls::before { content: ""; position: absolute; inset: 9px auto 9px 0; width: 1px; background: #44453e; }
 .controls button { display: grid; place-items: center; color: #a6a59f; width: 31px; height: 31px; border: 0; border-radius: 50%; background: transparent; cursor: pointer; transition: color .18s, background-color .18s; }
 .controls button:hover, .controls button:focus-visible { color: #ff9860; background-color: #fa7b3515; }
-@media (pointer: coarse) { .controls button { width: 40px; height: 40px; } }
+@media (pointer: coarse) { .controls button { width: 44px; height: 44px; } }
 @media (prefers-reduced-motion: reduce) { .loading span { animation: none; } .controls button { transition: none; } }
 
 @keyframes trace-in {
@@ -56,4 +56,36 @@
 @media (prefers-reduced-motion: no-preference) {
   .canvas { animation: trace-in 1.45s cubic-bezier(.24,.61,.25,1) both; }
   .canvas:focus-visible { animation: none; }
+}
+
+/* A framed survey plate gives the terrain and its controls their own space on handheld screens. */
+@media (max-width: 680px), (min-width: 681px) and (max-width: 1100px) and (orientation: portrait) {
+  .figure {
+    overflow: hidden; border: 1px solid #524739; border-radius: 9px;
+    background-color: #191916;
+    background-image: radial-gradient(ellipse at 45% 56%,#5e351d52,transparent 68%),
+      linear-gradient(#c2ad7f0b 1px,transparent 1px), linear-gradient(90deg,#c2ad7f0b 1px,transparent 1px);
+    background-size: auto, 26px 26px, 26px 26px;
+  }
+  .plate { aspect-ratio: 1.66; }
+  .frame { inset: 10px; }
+  .annotation, .coordinates { top: 14px; font-size: clamp(8px, 2vw, 10px); letter-spacing: .06em; color: #d3bea3; }
+  .annotation { left: 23px; gap: 6px; }
+  .coordinates { right: 22px; }
+  .caption {
+    justify-content: space-between; margin-top: 0; gap: 8px; padding: 0 8px 0 14px;
+    min-height: 44px; background: #1d1e1a; border-top: 1px solid #484034;
+  }
+  .hint { font-size: 11px; gap: 8px; color: #d4d0c3; }
+  .controls { padding-left: 0; }
+  .controls::before { display: none; }
+  .controls button { width: 44px; height: 44px; }
+  .controls button svg { width: 16px; height: 16px; }
+}
+@media (min-width: 681px) and (max-width: 1100px) and (orientation: portrait) {
+  .plate { aspect-ratio: 2.45; }
+  .frame { inset: 14px; }
+  .annotation, .coordinates { top: 19px; }
+  .annotation { left: 30px; }
+  .coordinates { right: 29px; }
 }

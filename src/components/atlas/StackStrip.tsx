@@ -19,7 +19,7 @@ export default function StackStrip() {
   return <div className="atlas-stack" aria-label="Technologies used in projects">
     <div className="atlas-shell atlas-stack-inner">
       <span className="stack-label">Project stack</span>
-      <ul style={{ flexWrap: "wrap", paddingBlock: 13 }}>{stack.map(({ name }) =>
+      <ul>{stack.map(({ name }) =>
         <li key={name}><Braces aria-hidden="true" /><span>{name}</span></li>
       )}</ul>
     </div>

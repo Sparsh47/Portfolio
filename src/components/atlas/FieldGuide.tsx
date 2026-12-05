@@ -4,11 +4,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUp, ArrowUpRight, CornerDownRight, RotateCcw, Square, X } from "lucide-react";
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import type { Project } from "@/lib/portfolio-data";
 import styles from "./FieldGuide.module.css";
 
-const GuideContext = createContext<(() => void) | null>(null);
+const GuideContext = createContext<((event?: MouseEvent<HTMLButtonElement>) => void) | null>(null);
 const portrait = "/pip-field-guide.webp";
 const suggestions = [
   "What has Sparsh built?",
@@ -65,6 +65,8 @@ export default function FieldGuide({ children, projects, hasRoles }: { children:
   const [turns, setTurns] = useState<Turn[]>([]);
   const modal = useRef<HTMLDialogElement>(null);
   const transcript = useRef<HTMLDivElement>(null);
+  const latestReply = useRef<HTMLDivElement>(null);
+  const follow = useRef(true);
   const returnFocus = useRef<HTMLElement | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const request = useRef<AbortController | null>(null);
@@ -95,8 +97,8 @@ export default function FieldGuide({ children, projects, hasRoles }: { children:
     closeTimer.current = setTimeout(() => close(true), duration);
   }, [stopRequest, close]);
 
-  const show = useCallback(() => {
-    returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  const show = useCallback((event?: MouseEvent<HTMLButtonElement>) => {
+    returnFocus.current = event?.currentTarget ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     setOpen(true);
   }, []);
 
@@ -112,27 +114,41 @@ export default function FieldGuide({ children, projects, hasRoles }: { children:
     const dialog = modal.current;
     if (!open || !dialog) return;
     if (!dialog.open) dialog.showModal();
+    const root = document.documentElement;
+    const overflow = root.style.overflow;
+    root.style.overflow = "hidden";
 
     // Mobile keyboards can shrink the visual viewport without resizing the layout viewport.
     const viewport = window.visualViewport;
-    if (!viewport) return;
     const fitViewport = () => {
+      if (!viewport) return;
       dialog.style.setProperty("--visible-height", `${viewport.height}px`);
+      dialog.style.setProperty("--visible-width", `${viewport.width}px`);
+      dialog.style.setProperty("--viewport-right", `${Math.max(0, innerWidth - viewport.width - viewport.offsetLeft)}px`);
       const keyboardInset = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
       dialog.style.setProperty("--keyboard-inset", `${keyboardInset}px`);
     };
     fitViewport();
-    viewport.addEventListener("resize", fitViewport);
-    viewport.addEventListener("scroll", fitViewport);
+    viewport?.addEventListener("resize", fitViewport);
+    viewport?.addEventListener("scroll", fitViewport);
     return () => {
-      viewport.removeEventListener("resize", fitViewport);
-      viewport.removeEventListener("scroll", fitViewport);
+      root.style.overflow = overflow;
+      viewport?.removeEventListener("resize", fitViewport);
+      viewport?.removeEventListener("scroll", fitViewport);
     };
   }, [open]);
 
   useEffect(() => {
     const container = transcript.current;
-    if (open && turns.length && container) container.scrollTop = container.scrollHeight;
+    if (!open || !turns.length || !container || !follow.current) return;
+    const reply = latestReply.current;
+    if (turns[turns.length - 1].state === "sending" || !reply) {
+      container.scrollTop = container.scrollHeight;
+    } else {
+      // Keep the beginning of a long reply in view when the keyboard leaves little space.
+      const top = reply.getBoundingClientRect().top - container.getBoundingClientRect().top;
+      container.scrollTop += top - 12;
+    }
   }, [open, turns]);
 
   useEffect(() => () => {
@@ -146,6 +162,7 @@ export default function FieldGuide({ children, projects, hasRoles }: { children:
     if (!question || question.length > 320 || request.current || leaving) return;
     const controller = new AbortController();
     request.current = controller;
+    follow.current = true;
     const id = retryId ?? nextId.current++;
     const previousReply = [...turns].reverse().find(turn => turn.state === "answered");
     const pending: Turn = { id, question, state: "sending" };
@@ -195,9 +212,9 @@ export default function FieldGuide({ children, projects, hasRoles }: { children:
 
   return <GuideContext.Provider value={show}>
     {children}
-    {!encounterVisible && <button type="button" className={styles.beacon} aria-label="Open Pip’s field guide" aria-haspopup="dialog" onClick={show}>
+    {!encounterVisible && <div className={styles.dock}><button type="button" className={styles.beacon} aria-label="Open Pip’s field guide" aria-haspopup="dialog" onClick={show}>
       <Image src={portrait} width={52} height={52} alt="" /><span>Ask Pip</span>
-    </button>}
+    </button></div>}
     {open && (
       <dialog ref={modal} className={styles.dialog} data-leaving={leaving || undefined} aria-labelledby="pip-heading"
         onCancel={event => { event.preventDefault(); dismiss(); }} onClick={event => { if (event.target === event.currentTarget) dismiss(); }}>
@@ -207,7 +224,11 @@ export default function FieldGuide({ children, projects, hasRoles }: { children:
             <div><p>Atlas field guide</p><h2 id="pip-heading">Chat with Pip<span>.</span></h2></div>
             <button type="button" onClick={dismiss} aria-label="Close field guide" autoFocus><X size={18} aria-hidden="true" /></button>
           </header>
-          <div className={styles.scrollArea} ref={transcript} tabIndex={0} role="region" aria-label="Conversation with Pip">
+          <div className={styles.scrollArea} ref={transcript}
+            onScroll={event => {
+              const area = event.currentTarget;
+              follow.current = area.scrollHeight - area.scrollTop - area.clientHeight < 48;
+            }} tabIndex={0} role="region" aria-label="Conversation with Pip">
             <p className={styles.welcome}>Hi, I’m Pip! Ask me about Sparsh’s projects, his toolkit, or how to get in touch.</p>
             <div className={styles.suggestions} role="group" aria-label="Suggested questions">
               {suggestions.map(question => (
@@ -216,11 +237,16 @@ export default function FieldGuide({ children, projects, hasRoles }: { children:
                 </button>
               ))}
             </div>
+            <nav aria-label="Field guide destinations" className={styles.destinations}>
+              {stops.map(stop => <Link key={stop.href} href={stop.href} aria-label={stop.accessibleLabel} onClick={() => close(false)}>
+                <span>{stop.label}</span><ArrowUpRight size={12} aria-hidden="true" />
+              </Link>)}
+            </nav>
             <div role="log" aria-label="Chat messages" aria-live="polite" aria-relevant="additions text" className={styles.messages}>
               {turns.map((turn, index) => (
                 <div key={turn.id} className={styles.turn}>
                   <div className={styles.userMessage}><b>You</b><p>{turn.question}</p></div>
-                  <div className={styles.reply}>
+                  <div className={styles.reply} ref={index === turns.length - 1 ? latestReply : undefined}>
                     <b>Pip</b>
                     {turn.state === "sending" ? (
                       <p className={styles.thinking}>Finding an answer<span aria-hidden="true">•••</span></p>
@@ -242,14 +268,9 @@ export default function FieldGuide({ children, projects, hasRoles }: { children:
               ))}
             </div>
           </div>
-          <nav aria-label="Field guide destinations" className={styles.destinations}>
-            {stops.map(stop => <Link key={stop.href} href={stop.href} aria-label={stop.accessibleLabel} onClick={() => close(false)}>
-              <span>{stop.label}</span><ArrowUpRight size={12} aria-hidden="true" />
-            </Link>)}
-          </nav>
           <form className={styles.composer} onSubmit={event => { event.preventDefault(); void ask(draft); }}>
             <input aria-label="Your question for Pip" placeholder="Ask Pip a question…" maxLength={320}
-              value={draft} onChange={event => setDraft(event.target.value)} autoComplete="off" />
+              value={draft} onChange={event => setDraft(event.target.value)} autoComplete="off" enterKeyHint="send" />
             {pending
               ? <button type="button" onClick={stopRequest} aria-label="Stop reply"><Square size={14} fill="currentColor" /></button>
               : <button type="submit" disabled={!draft.trim()} aria-label="Send question"><ArrowUp size={18} /></button>}

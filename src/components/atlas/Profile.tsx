@@ -90,9 +90,16 @@ function ClientNotes({ testimonials, unavailable }: Pick<PortfolioData, "testimo
   return (
     <section id="testimonials" className={styles.notes} aria-labelledby="notes-title">
       <div className={`atlas-shell ${styles.split}`}>
-        <header data-reveal>
+        <header className={styles.notesHeader} data-reveal>
           <p className={styles.eyebrow}><span />Testimonials</p>
           <h2 id="notes-title" className={styles.title}>Client notes<span>.</span></h2>
+          {testimonials.length > 1 && (
+            <div className={styles.noteControls}>
+              <button type="button" aria-label="Previous testimonial" onClick={() => selectRelative(-1)}><ArrowLeft size={16} /></button>
+              <span aria-label={`Testimonial ${index + 1} of ${testimonials.length}`}>{String(index + 1).padStart(2, "0")} / {String(testimonials.length).padStart(2, "0")}</span>
+              <button type="button" aria-label="Next testimonial" onClick={() => selectRelative(1)}><ArrowRight size={16} /></button>
+            </div>
+          )}
         </header>
         <div className={styles.quotePanel} data-reveal>
           {testimonials.length ? (
@@ -111,13 +118,6 @@ function ClientNotes({ testimonials, unavailable }: Pick<PortfolioData, "testimo
             </div>
           ) : (
             <p className={styles.emptyState}>{unavailable.includes("testimonials") ? "Testimonials are temporarily unavailable." : "No testimonials published yet."}</p>
-          )}
-          {testimonials.length > 1 && (
-            <div className={styles.noteControls}>
-              <button type="button" aria-label="Previous testimonial" onClick={() => selectRelative(-1)}><ArrowLeft size={16} /></button>
-              <span aria-label={`Testimonial ${index + 1} of ${testimonials.length}`}>{String(index + 1).padStart(2, "0")} / {String(testimonials.length).padStart(2, "0")}</span>
-              <button type="button" aria-label="Next testimonial" onClick={() => selectRelative(1)}><ArrowRight size={16} /></button>
-            </div>
           )}
         </div>
       </div>
@@ -167,27 +167,27 @@ export default function Profile() {
     <>
       <section id="about" className={styles.about} aria-labelledby="about-title">
         <div className={`atlas-shell ${styles.aboutGrid}`}>
-          <figure className={styles.portrait} data-reveal>
-            <div className={styles.photo}>
-              <Image src="/sparsh-avatar.webp" alt="3D avatar of Sparsh Shandilya giving a thumbs-up" width={900} height={1125} sizes="(max-width: 700px) 90vw, 34vw" />
-              <span className={styles.framing} aria-hidden="true" />
-            </div>
-            <figcaption><span>Sparsh Shandilya</span><span><MapPin size={12} aria-hidden="true" />Delhi, India</span></figcaption>
-          </figure>
           <div className={styles.bio} data-reveal>
             <p className={styles.eyebrow}><span />About me</p>
             <h2 id="about-title" className={styles.title}>Behind the code<span>.</span></h2>
             <p className={styles.lede}>Hi, I’m Sparsh. Welcome to my corner of the web.</p>
-            <div className={styles.aboutActions}>
-              <button className={styles.askPip} type="button" onClick={openPip ?? undefined} aria-haspopup="dialog">
-                <MessageCircle size={16} aria-hidden="true" /> Ask Pip about me
-              </button>
-              <a className={styles.subtleLink} href="https://github.com/Sparsh47" target="_blank" rel="noreferrer">
-                Visit my GitHub <ArrowUpRight size={15} aria-hidden="true" />
-              </a>
-            </div>
-            <Toolkit projects={data.projects} />
           </div>
+          <figure className={styles.portrait} data-reveal>
+            <div className={styles.photo}>
+              <Image src="/sparsh-avatar.webp" alt="3D avatar of Sparsh Shandilya giving a thumbs-up" width={900} height={1125} sizes="(max-width: 620px) 35vw, (max-width: 1000px) 34vw, 32vw" />
+              <span className={styles.framing} aria-hidden="true" />
+            </div>
+            <figcaption><span>Sparsh Shandilya</span><span><MapPin size={12} aria-hidden="true" />Delhi, India</span></figcaption>
+          </figure>
+          <div className={styles.aboutActions} data-reveal>
+            <button className={styles.askPip} type="button" onClick={openPip ?? undefined} aria-haspopup="dialog">
+              <MessageCircle size={16} aria-hidden="true" /> Ask Pip about me
+            </button>
+            <a className={styles.subtleLink} href="https://github.com/Sparsh47" target="_blank" rel="noreferrer">
+              Visit my GitHub <ArrowUpRight size={15} aria-hidden="true" />
+            </a>
+          </div>
+          <Toolkit projects={data.projects} />
         </div>
       </section>
       <AtlasGame />

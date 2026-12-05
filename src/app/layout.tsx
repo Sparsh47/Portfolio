@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description: "Explore Sparsh Shandilya’s full-stack development work, from collaborative editors to API tooling, and get in touch.",
 };
 
-export const viewport: Viewport = { themeColor: "#101111" };
+export const viewport: Viewport = { themeColor: "#101111", viewportFit: "cover" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

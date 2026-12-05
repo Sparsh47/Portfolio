@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Flag, RadioTower, RotateCcw, Shuffle } from "lucide-react";
-import { useReducer, useRef, type KeyboardEvent } from "react";
+import { useEffect, useReducer, useRef, type KeyboardEvent } from "react";
 import styles from "./AtlasGame.module.css";
 
 const COLUMNS = 9, ROWS = 7, TILE = 44;
@@ -130,11 +130,64 @@ const keyDirections: Record<string, number> = { ArrowUp: 0, w: 0, ArrowLeft: 1, 
 export default function AtlasGame() {
   const [game, dispatch] = useReducer(play, 1, start);
   const board = useRef<HTMLDivElement>(null);
+  const consoleRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const panel = consoleRef.current;
+    if (!panel) return;
+    const orientation = window.matchMedia("(orientation: landscape)");
+    let landscape = orientation.matches;
+    let viewing = false;
+    let stopFollowing: (() => void) | undefined;
+    const visible = new IntersectionObserver(([entry]) => {
+      if (orientation.matches === landscape) viewing = entry.intersectionRatio >= 0.6;
+    }, { rootMargin: "-52px 0px 0px", threshold: 0.6 });
+    visible.observe(panel);
+
+    const rotate = () => {
+      stopFollowing?.();
+      landscape = orientation.matches;
+      if (!viewing || document.querySelector("dialog[open]")) return;
+
+      // Expanding project cards above the game can shift it again after layout.
+      // Follow that brief reflow, giving control back on the next user gesture.
+      let frame = 0;
+      const align = () => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => panel.scrollIntoView({ block: "start", behavior: "instant" }));
+      };
+      const sizes = new ResizeObserver(align);
+      const input = new AbortController();
+      const stop = () => {
+        sizes.disconnect();
+        input.abort();
+        cancelAnimationFrame(frame);
+        clearTimeout(timer);
+        stopFollowing = undefined;
+      };
+      const timer = window.setTimeout(stop, 800);
+      stopFollowing = stop;
+      sizes.observe(document.body);
+      sizes.observe(panel);
+      for (const event of ["pointerdown", "touchstart", "wheel", "keydown"]) {
+        window.addEventListener(event, stop, { passive: true, signal: input.signal });
+      }
+      align();
+    };
+
+    orientation.addEventListener("change", rotate);
+    return () => {
+      visible.disconnect();
+      orientation.removeEventListener("change", rotate);
+      stopFollowing?.();
+    };
+  }, []);
+
   const moves = directions.filter(({ dx, dy }) => game.map.open[adjacent(game.position, dx, dy)]);
   const move = ({ dx, dy }: Bearing) => dispatch({ type: "move", dx, dy });
 
   function onKey(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.altKey || event.metaKey || event.ctrlKey) return;
+    if (game.won || event.altKey || event.metaKey || event.ctrlKey) return;
     const direction = keyDirections[event.key.length === 1 ? event.key.toLowerCase() : event.key];
     if (direction === undefined) return;
     event.preventDefault();
@@ -156,7 +209,7 @@ export default function AtlasGame() {
           <button type="button" onClick={() => { dispatch({ type: "restart" }); board.current?.focus({ preventScroll: true }); }}><RotateCcw size={15} /> Restart</button>
         </div>
       </div>
-      <div className={styles.console} data-reveal>
+      <div ref={consoleRef} className={styles.console} data-reveal>
         <div className={styles.topLine}>
           <span className={styles.mapName}><i /> Trail {String(game.mapNumber).padStart(2, "0")}</span>
           <span>Relays <b>{game.lit.length} / 2</b></span><span>Steps <b>{game.steps}</b></span>
@@ -194,7 +247,10 @@ export default function AtlasGame() {
         <div className={styles.controls}>
           <div>
             <p className={styles.status} role="status" aria-live="polite" data-win={game.won || undefined}>{game.message}</p>
-            <p id="trail-directions" className={styles.help}>Focus the map to use arrow keys, or tap a neighboring square.</p>
+            <p id="trail-directions" className={styles.help}>
+              <span className={styles.keyboardHint}>Focus the map and use the arrow keys.</span>
+              <span className={styles.touchHint}>Tap a lit tile or use the arrows.</span>
+            </p>
             <span id="trail-landmarks" className={styles.srOnly}>
               The flag is in row 1, column {COLUMNS}. Relays are at {game.map.relays.map(cell =>
                 `row ${Math.floor(cell / COLUMNS) + 1}, column ${cell % COLUMNS + 1}`).join(" and ")}.

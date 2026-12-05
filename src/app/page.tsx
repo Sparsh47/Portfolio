@@ -14,16 +14,21 @@ export default function Portfolio() {
       <main id="main">
         <section className="atlas-hero" id="home" aria-labelledby="hero-title">
           <div className="atlas-shell hero-inner">
-            <div className="hero-copy">
-              <p className="hero-role"><span aria-hidden="true" /> Full-stack developer</p>
+            <header className="hero-heading">
+              <div className="hero-byline">
+                <p className="hero-role"><span aria-hidden="true" /> Full-stack developer</p>
+                <span className="hero-location"><MapPin size={12} aria-hidden="true" /> Delhi, India</span>
+              </div>
               <h1 id="hero-title">Sparsh<br />Shandilya<span>.</span></h1>
+            </header>
+            <div className="hero-terrain"><Terrain /><GuideEncounter /></div>
+            <div className="hero-summary">
               <p className="hero-intro">I build expressive interfaces and the systems behind them. From the first pixel to the last API call.</p>
               <div className="hero-actions">
                 <a href="#work" className="action action-primary">Explore my work <ArrowDownRight size={18} /></a>
                 <a href="#contact" className="action action-secondary">Get in touch <ArrowUpRight size={16} /></a>
               </div>
             </div>
-            <div className="hero-terrain" style={{ position: "relative" }}><Terrain /><GuideEncounter /></div>
           </div>
           <div className="atlas-shell hero-base">
             <a href="#work"><ArrowDown size={13} /> Scroll to explore</a>

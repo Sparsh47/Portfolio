@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Github, Menu, X } from "lucide-react";
+import { ArrowUpRight, Github, Map, X } from "lucide-react";
 
 const sections = [
   { id: "home", label: "Home" },
@@ -100,11 +100,11 @@ export default function AtlasNavigation() {
         <a href="#home" aria-label="Sparsh Shandilya, home" className="atlas-brand" onClick={() => setOpen(false)}>
           <span aria-hidden="true" className="atlas-brand-mark" />sparsh<span className="atlas-brand-domain">.dev</span>
         </a>
-        <button className="atlas-menu-toggle" ref={menuButton} onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="atlas-nav" aria-label={open ? "Close navigation" : "Open navigation"}>{open ? <X size={22} /> : <Menu size={22} />}</button>
+        <button className="atlas-menu-toggle" ref={menuButton} onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="atlas-nav" aria-label={open ? "Close navigation" : "Open navigation"}>{open ? <X size={17} /> : <Map size={17} />}<span>Index</span></button>
         <nav className={`atlas-nav ${open ? "is-open" : ""}`} id="atlas-nav" aria-label="Main navigation">
-          {sections.map(({ id, label }) => <a key={id} href={`#${id}`} aria-current={active === id ? "location" : undefined} onClick={() => setOpen(false)}>{label}</a>)}
+          {sections.map(({ id, label }) => <a key={id} href={`#${id}`} aria-current={active === id ? "location" : undefined} onClick={() => setOpen(false)}>{label}<ArrowUpRight className="nav-direction" size={15} aria-hidden="true" /></a>)}
         </nav>
-        <a className="work-status" href="https://github.com/Sparsh47" target="_blank" rel="noreferrer"><Github size={13} aria-hidden="true" /> GitHub <ArrowUpRight size={11} aria-hidden="true" /></a>
+        <a className="work-status" aria-label="Sparsh on GitHub" href="https://github.com/Sparsh47" target="_blank" rel="noreferrer"><Github size={13} aria-hidden="true" /><span className="github-label">GitHub</span><ArrowUpRight size={11} aria-hidden="true" /></a>
       </div>
     </header>
   );
