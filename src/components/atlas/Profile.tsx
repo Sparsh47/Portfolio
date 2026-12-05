@@ -1,19 +1,16 @@
 "use client";
 
 import Image from "next/image";
+import AtlasGame from "./AtlasGame";
+import { useOpenFieldGuide } from "./FieldGuide";
 import { useState } from "react";
-import { ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, Check, ChevronDown, Copy, FileText, MapPin, Minus, Plus } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, Copy, FileText, MapPin, MessageCircle, Minus, Plus } from "lucide-react";
 import { useAtlasData } from "./AtlasDataProvider";
 import type { PortfolioData } from "@/lib/portfolio-data";
 import styles from "./Profile.module.css";
 
 const email = "sparshshandilya123@gmail.com";
 const resume = "https://drive.google.com/file/d/1KJhqJtLeJv39wbtjfM3T4iyJ2HD4ZCpR/view?usp=sharing";
-const profiles = [
-  { title: "GitHub", url: "https://github.com/Sparsh47" },
-  { title: "LinkedIn", url: "https://www.linkedin.com/in/sparsh47/" },
-  { title: "Writing", url: "https://sparsh-shandilya.hashnode.dev/" },
-];
 
 function Toolkit({ projects }: Pick<PortfolioData, "projects">) {
   const [selectedProject, setSelectedProject] = useState("");
@@ -42,31 +39,6 @@ function Toolkit({ projects }: Pick<PortfolioData, "projects">) {
         </ul>
       </div>
     </div>
-  );
-}
-
-function Services({ services, unavailable }: Pick<PortfolioData, "services" | "unavailable">) {
-  if (!services.length && !unavailable.includes("services")) return null;
-  return (
-    <section id="services" className={styles.services} aria-labelledby="services-title">
-      <div className="atlas-shell">
-        <header className={styles.servicesHeader} data-reveal>
-          <p className={styles.eyebrow}><span />Services</p>
-          <h2 id="services-title" className={styles.title}>How I can help<span>.</span></h2>
-        </header>
-        {services.length ? (
-          <div className={styles.serviceGrid}>
-            {services.map((service) => (
-              <article className={styles.service} key={service.id} data-reveal>
-                <div aria-hidden="true" className={styles.serviceMark}><i /><i /><i /></div>
-                {service.title && <h3>{service.title}</h3>}
-                {service.description && <p>{service.description}</p>}
-              </article>
-            ))}
-          </div>
-        ) : <p className={styles.emptyState}>Services are temporarily unavailable.</p>}
-      </div>
-    </section>
   );
 }
 
@@ -190,13 +162,14 @@ function Contact() {
 
 export default function Profile() {
   const data = useAtlasData();
+  const openPip = useOpenFieldGuide();
   return (
     <>
       <section id="about" className={styles.about} aria-labelledby="about-title">
         <div className={`atlas-shell ${styles.aboutGrid}`}>
           <figure className={styles.portrait} data-reveal>
             <div className={styles.photo}>
-              <Image src="/profile.jpeg" alt="Portrait of Sparsh Shandilya" width={720} height={1280} sizes="(max-width: 700px) 90vw, 34vw" />
+              <Image src="/sparsh-avatar.webp" alt="3D avatar of Sparsh Shandilya giving a thumbs-up" width={900} height={1125} sizes="(max-width: 700px) 90vw, 34vw" />
               <span className={styles.framing} aria-hidden="true" />
             </div>
             <figcaption><span>Sparsh Shandilya</span><span><MapPin size={12} aria-hidden="true" />Delhi, India</span></figcaption>
@@ -205,24 +178,22 @@ export default function Profile() {
             <p className={styles.eyebrow}><span />About me</p>
             <h2 id="about-title" className={styles.title}>Behind the code<span>.</span></h2>
             <p className={styles.lede}>Hi, I’m Sparsh. Welcome to my corner of the web.</p>
-            <a className={styles.subtleLink} href={profiles[0].url} target="_blank" rel="noreferrer">
-              Visit my GitHub <ArrowUpRight size={15} aria-hidden="true" />
-            </a>
+            <div className={styles.aboutActions}>
+              <button className={styles.askPip} type="button" onClick={openPip ?? undefined} aria-haspopup="dialog">
+                <MessageCircle size={16} aria-hidden="true" /> Ask Pip about me
+              </button>
+              <a className={styles.subtleLink} href="https://github.com/Sparsh47" target="_blank" rel="noreferrer">
+                Visit my GitHub <ArrowUpRight size={15} aria-hidden="true" />
+              </a>
+            </div>
             <Toolkit projects={data.projects} />
           </div>
         </div>
       </section>
-      <Services services={data.services.filter(service => service.title || service.description)} unavailable={data.unavailable} />
+      <AtlasGame />
       <Experience roles={data.roles.filter(role => role.role || role.company)} unavailable={data.unavailable} />
       <ClientNotes testimonials={data.testimonials.filter(note => note.content)} unavailable={data.unavailable} />
       <Contact />
-      <footer className={styles.footer}>
-        <div className={`atlas-shell ${styles.footerInner}`}>
-          <span>© {new Date().getUTCFullYear()} Sparsh Shandilya</span>
-          <nav aria-label="Social profiles">{profiles.map((profile) => <a key={profile.title} href={profile.url} target="_blank" rel="noreferrer">{profile.title}<ArrowUpRight size={13} aria-hidden="true" /></a>)}</nav>
-          <a href="#home" className={styles.toTop}>Back to top <ArrowUp size={14} aria-hidden="true" /></a>
-        </div>
-      </footer>
     </>
   );
 }

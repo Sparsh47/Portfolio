@@ -22,7 +22,7 @@ export function useAtlasLoad() {
   return state;
 }
 
-export default function AtlasDataProvider({ children }: { children: ReactNode }) {
+export default function AtlasDataProvider({ children, footer }: { children: ReactNode; footer: ReactNode }) {
   const [attempt, setAttempt] = useState(0);
   const [data, setData] = useState<PortfolioData | null>(null);
   const [phase, setPhase] = useState<"reading" | "leaving" | "ready">("reading");
@@ -45,7 +45,7 @@ export default function AtlasDataProvider({ children }: { children: ReactNode })
     async function read() {
       const next = await getPortfolioData(controller.signal, count => {
         if (!controller.signal.aborted) setCompleted(count);
-      });
+      }, { includeServices: false });
       if (controller.signal.aborted) return;
       // Give the first scan time to resolve visually without stretching slow reads.
       revealTimer = setTimeout(() => {
@@ -56,7 +56,7 @@ export default function AtlasDataProvider({ children }: { children: ReactNode })
     }
     void read().catch(() => {
       if (controller.signal.aborted) return;
-      setData({ projects: [], roles: [], services: [], testimonials: [], unavailable: ["projects", "roles", "services", "testimonials"] });
+      setData({ projects: [], roles: [], services: [], testimonials: [], unavailable: ["projects", "roles", "testimonials"] });
       setPhase("ready");
     });
     return () => {
@@ -89,13 +89,14 @@ export default function AtlasDataProvider({ children }: { children: ReactNode })
         <div inert={phase !== "ready" ? true : undefined} className={styles.content}>
           {data.unavailable.length > 0 && <aside className={styles.notice} aria-label="Portfolio connection">
             <span className={styles.indicator} />
-            <span>{data.unavailable.length === 4 ? "This browser couldn’t reach the portfolio database." : "Some portfolio sections couldn’t load."}</span>
+            <span>{data.unavailable.length === 3 ? "This browser couldn’t reach the portfolio database." : "Some portfolio sections couldn’t load."}</span>
             <button type="button" ref={retryButton} onClick={retry}><RefreshCw size={13} aria-hidden="true" /> Retry</button>
           </aside>}
           <FieldGuide projects={data.projects} hasRoles={data.roles.length > 0}>{children}</FieldGuide>
         </div>
       </DataContext.Provider>}
-      {phase !== "ready" && <AtlasLoader completed={completed} total={4} leaving={phase === "leaving"} />}
+      <div inert={phase !== "ready" ? true : undefined}>{footer}</div>
+      {phase !== "ready" && <AtlasLoader completed={completed} total={3} leaving={phase === "leaving"} />}
       <noscript><style>{'[data-atlas-loader]{display:none}'}</style><p>This portfolio reads its project files from Firebase. Enable JavaScript to explore the atlas, or email <a href="mailto:sparshshandilya123@gmail.com">Sparsh</a>.</p></noscript>
     </LoadContext.Provider>
   );

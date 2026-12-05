@@ -7,9 +7,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint src --ext .js,.ts,.tsx",
-    "test": "node --experimental-strip-types --test tests/portfolio-data.test.mjs"
+    "test": "node --experimental-strip-types --test tests/*.test.mjs"
   },
   "dependencies": {
+    "google-auth-library": "^10.9.1",
     "lucide-react": "^0.416.0",
     "next": "15.5.29",
     "react": "^19.1.0",

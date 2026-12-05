@@ -1,0 +1,11 @@
+.counter {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  color: var(--muted);
+  font: 500 11px/1.5 var(--font-mono, ui-monospace), monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.counter svg { flex: none; }
+.counter strong { color: var(--ink, var(--paper)); font-weight: 600; }

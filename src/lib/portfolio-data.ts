@@ -152,6 +152,7 @@ async function list(collection: Collection, signal?: AbortSignal) {
 export async function getPortfolioData(
   signal?: AbortSignal,
   onCollectionSettled?: (completed: number) => void,
+  { includeServices = true }: { includeServices?: boolean } = {},
 ): Promise<PortfolioData> {
   let completed = 0;
   const unavailable: Section[] = [];
@@ -170,7 +171,7 @@ export async function getPortfolioData(
   }
   const [projects, roles, services, testimonials] = await Promise.all([
     read("projects", "projects"), read("roles", "work-ex"),
-    read("services", "services"), read("testimonials", "testimonials"),
+    includeServices ? read("services", "services") : [], read("testimonials", "testimonials"),
   ]);
   return {
     projects: projects.map(project),
